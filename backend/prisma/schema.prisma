@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User { 
+  id    Int     @id @default(autoincrement()) 
+  email String  @unique
+  name  String @unique
+  password String
+
+  avatarUrl String?
+
+  isOnline Boolean @default(false)
+  lastSeen DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chatMembers ChatMember[]
+  reaction Reaction[]
+
+  messages Message[]
+} 
+
+model Chat {
+  id Int @id @default(autoincrement())
+  isGroup Boolean @default(false)
+  title String?
+
+  groupHash String?
+  
+  members ChatMember[]
+  messages Message[]
+}
+
+model ChatMember  {
+  id Int @id @default(autoincrement())
+
+  userId Int
+  chatId Int
+
+  lastReadAt DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+  chat Chat @relation(fields: [chatId], references: [id])
+
+  @@unique([chatId, userId])
+}
+
+model Message {
+  id Int @id @default(autoincrement())
+  text String?
+
+  chatId Int
+  userId Int
+
+  imageUrl String?
+  audioUrl String?
+  type      MessageType @default(TEXT)
+
+  chat Chat @relation(fields: [chatId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reactions Reaction[]
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VOICE
+}
+
+model Reaction {
+  id Int @id @default(autoincrement())
+  emoji String
+  messageId Int
+  userId Int
+
+  message Message @relation(fields: [messageId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, userId, emoji])
+}
+
+
